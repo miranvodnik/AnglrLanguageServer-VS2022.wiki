@@ -39,6 +39,8 @@ Anglr tool window contains different tabs:
 - **State View** contains a list of push down automata for all open .anglr files
 - **Debug Panel** contains information about the settings for debugging parsers that were generated with the Anglr compiler. There can be several of them at the same time.
 ## First Anglr File
-We write the contents of Anglr files (files with the `.anglr` extension) in accordance with special rules. The list of all these rules is called the **Anglr Grammar**. In this chapter we will learn only a few of them, but enough so that we can put together a simple example.
+We write the contents of Anglr files (files with the `.anglr` extension) in accordance with special rules. The list of all these rules is called the **Anglr Grammar**. With these rules (basically with Anglr Grammar itself) we can define any **Context Free Grammar (CFG)**, like generally known grammars, such as C# grammar, Java grammar, or grammars that are known only to a narrow circle of people and are defined in order to analyze the structure of some data that is within their domain of operation.
+
+In this chapter we will learn only a few of these rules, but enough so that we can put together a simple example.
 ## Building the Project
 ## Troubleshooting Setup

@@ -20,6 +20,25 @@ The NuGet package AnglrMSBuildTasks is now installed. With this, you have obtain
 
 ❗If you entered only **Anglr** in the Aearch field, several Anglr NuGet packages appear. The AnglrMSBuildTasks package depends directly or indirectly on all of them. So be careful to choose the right one, otherwise you may load functionality that is not complete.
 ### Installing VSIX extension AnglrLangExtension
+Similar to the NuGet package **AnglrMSBuildTasks**, the VSIX extension **AnglrLangExtension** is also easiest to install through Visual Studio. However, this installation, unlike in the previous case, is carried out for **all** Visual Studio projects.
+- Run Visual Studio.
+- Invoke **Extension Manager** tool window (**Extensions -> Manage Extensions...**)
+- select **Browse** tab
+- In **Search** field enter **AnglrLangExtension** (also **Anglr** will sufice)
+- VSIX extension **AnglrLangExtension** is listed.
+- Push **Install** button next to extension name
+- **Close** all instances of **Visual Studio**.
+- a window of the **vsixinstaller** application appears.
+- Push **Install** button and the installation process begins
+- when the installation is finished, **restart Visual Studio**
+- open arbitrary .anglr file. Colored text must appear.
+- to activate additional functionalities open Anglr tool window: **View -> Other Windows -> Anglr Explorer**
+
+Anglr tool window contains different tabs:
+- **Anglr Explorer** contains a list of all opened .anglr files. It offers us a structured view of these files.
+- **State View** contains a list of push down automata for all open .anglr files
+- **Debug Panel** contains information about the settings for debugging parsers that were generated with the Anglr compiler. There can be several of them at the same time.
 ## First Anglr File
+We write the contents of Anglr files (files with the `.anglr` extension) in accordance with special rules. The list of all these rules is called the **Anglr Grammar**. In this chapter we will learn only a few of them, but enough so that we can put together a simple example.
 ## Building the Project
 ## Troubleshooting Setup

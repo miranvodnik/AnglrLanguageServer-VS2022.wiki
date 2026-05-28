@@ -165,6 +165,8 @@ In this case, we used two most common scanner actions: terminal and skip. There 
 - **pop** removes the currently active scanner from the scanner stack. This activates the one that has been uncovered by this action. This action should be followed by other scanner actions.
 - **event** this action should be used in those cases when the regular expression cannot be handled with the aforementioned actions. The reserved word event must be followed by the name of the event. In this case, the Anglr compiler will generate an event which will be performed by the scanner and is equipped with enough information so that the regular expression and the piece of text read by the scanner can be handled as needed. If the generated event is not implemented, the piece of text read by the scanner will be silently ignored and scanner will repeat the search. It is the programmer's duty to implement the event appropriately. All possible actions that follow the terminal action are quietly ignored.
 
+❗Push and pop actions should be balanced. If they are not, it can lead to catastrophic consequences for the running program.
+
 ##### Lexer Part
 So far, we have not said anything about attributes. At this point, it is necessary to be aware that some things in .anglr files are defined using attributes. The lexical analyzer is completely defined with the help of attributes, in our case:
 ```

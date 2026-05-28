@@ -181,9 +181,113 @@ The following applies to the mentioned attribute:
 - If the lexical analyzer is composed of multiple scanners, the list should contain a named value InitialScanner. Its value is the name of the scanner that the lexical analyzer will activate at the beginning of its execution.
 - If the initial scanner is not listed in the list, the lexical analyzer will activate the first one in the list at the beginning of execution.
 
-The definition of a lexical analyzer is composed in the usual way: to reserved word %lexer followed by lexer name (PeoppleLexer in this case), followed by opening %{ and closing %}. In between is no regular content.
+The definition of a lexical analyzer is composed in the usual way: to reserved word %lexer followed by lexer name (PeopleLexer in this case), followed by opening %{ and closing %}. In between is no regular content.
 
 ##### Parser Part
+In this part, we define a grammar for our data, or for the language (in the grammatical sense) for all such data. Each such list is a sentence (again in the grammatical sense) in this language. For example: C# grammar (syntax rules) defines the C# language, and C# programs are sentences in the C# language. 
+
+We can construct syntactic rules as we see fit. We can start with the smallest parts (from the bottom up) or first with the whole, which we break down into smaller parts (from the top down), we can also do it completely haphazardly, however it happens. Let's do it with the above approach. We will have these syntax rules:
+- **list-of-personal-data** represents nonempty list of personal data of arbitrary length (length >= 1).
+- **personal-data** represents single person
+- **first-name** represents person's first name
+- **last-name** represents person's last name
+- **address** represents person's address
+
+These syntactic rules can be written in the following way:
+```
+%parser PeopleParser
+%{
+
+list-of-personal-data
+    :    personal-data
+    |    list-of-personal-data personal-data
+    ;
+
+personal-data
+    :    '{' first-name ',' second-name ',' address '}'
+    ;
+
+first-name
+    :    text-info
+    ;
+
+last-name
+    :    text-info
+    ;
+
+address
+    :    text-info
+    ;
+
+%}
+```
+
+If we assemble all these parts, we get the contents of the .anglr file:
+```
+%declarations PeopleDcl
+%{
+    %terminal
+    {
+        left-brace
+        right-brace
+        comma
+        text-info
+    }
+    %regex
+    {
+        left-brace-RE    \{
+        right-brace-RE   \}
+        comma-RE         \,
+        text-info-RE     \"([^"]|\"\")*\"
+    }
+%}
+
+%scanner PeopleScan
+%{
+{left-brace-RE}
+    terminal left-brace
+{right-brace-RE}
+    terminal right-brace
+{comma-RE}
+    terminal comma
+{text-info-RE}
+    terminal text-info
+.
+    skip
+%}
+
+[ UseScanner ScannerId='PeopleScan']
+%lexer PeopleLexer
+%{
+%}
+
+%parser PeopleParser
+%{
+
+list-of-personal-data
+    :    personal-data
+    |    list-of-personal-data personal-data
+    ;
+
+personal-data
+    :    '{' first-name ',' second-name ',' address '}'
+    ;
+
+first-name
+    :    text-info
+    ;
+
+last-name
+    :    text-info
+    ;
+
+address
+    :    text-info
+    ;
+
+%}
+
+```
 
 ### Definition of Terminal Symbols and associated Regular Expressions
 

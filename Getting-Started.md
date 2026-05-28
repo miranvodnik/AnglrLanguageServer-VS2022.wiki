@@ -70,6 +70,37 @@ Address: street-n city-n
 
 ```
 
+Typical workflow to achieve this task is:
+- define a grammar that describes the syntactic and lexical rules of data and save it in an `.anglr` file.
+- compile `.anglr` file with Anglr compiler. Anglr compiler creates a syntax analyzer (parser), a lexical analyzer (lexer), semantic triggers, an example of simple usage, etc.
+- write conversion program. To start, you can use the generated example.
+- add semantic methods (events invoked when semantic triggers are fired) for data conversion in your program.
+- Using a syntax-tree visitor, convert the data into a new form. This method recursively visits every node in the tree. At each node, semantic triggers are activated, which execute predefined events.
+
+#### Define Grammar
+Typical workflow to define any grammar for use with Anglr compiler is:
+- Define the basic building blocks of text. These are parts of the text that are indivisible, atomic. We call them terminal symbols.
+- define the internal structure of terminal symbols. The internal structure is defined with the help of regular expressions
+- define a scanner (can be more than one), which is able, based on information about the internal structure of terminal symbols, to extract them from the source text.
+- define lexical analyzer. A lexical analyzer is a list that is composed of one or more scanners that were defined in the previous step.
+- Finally, we also define the syntax analyzer. It is composed of syntax rules, in which terminal symbols can also appear. All the syntax rules together form a grammar.
+
+The order of these steps is not important. Likewise, it does not matter in what order this information is found in the .anglr file.
+
+The mentioned workflow is essentially a rough outline of the contents of the .anglr file, which is actually composed of several semantically different parts:
+- **general part**: this section contains general information that is important for the entire .anglr file.
+- **declaration part**: this section contains definitions of terminal symbols and regular expressions
+- **scanner part**: this section contains definition  of scanner
+- **lexer part**: this section contains definition of lexical analyzer
+- **parser part**: this section contains definition of grammar, which is used to implement parser (syntax analyzer) for our data, actually for our language.
+
+❗The parser implemented by the grammar defined in the **parser part** is a parser for our language, not just for a given example. Our language consists of all possible lists of people, which are composed in the manner described at the beginning.
+
+Now it is time to start with the actual work.
+
+First, let's define the declarative part.
+
+In the original text, there are: strings, curly braces, and commas. These are our terminal symbols. The rest are separators. Terminal symbols have their own names. It is best for these names to reflect the actual situation. If a terminal symbol represents the character {, let's call it left-bracket, not, for example, character-nr-1 or something similar. The problem arises with strings. Their internal structure is the same. They are all composed of a sequence of characters between double quotes, and they are used to input the content of a first name, last name, and address. Therefore, a terminal symbol that represents a string can be called text-info.
 
 ### Definition of Terminal Symbols and associated Regular Expressions
 

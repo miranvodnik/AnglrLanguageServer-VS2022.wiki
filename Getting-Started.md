@@ -42,5 +42,23 @@ Anglr tool window contains different tabs:
 We write the contents of Anglr files (files with the `.anglr` extension) in accordance with special rules. The list of all these rules is called the **Anglr Grammar**. With these rules (basically with Anglr Grammar itself) we can define any **Context Free Grammar (CFG)**, like generally known grammars, such as C# grammar, Java grammar, or grammars that are known only to a narrow circle of people and are defined in order to analyze the structure of some data that is within their domain of operation.
 
 In this chapter we will learn only a few of these rules, but enough so that we can put together a simple example.
+
+Anglr is a so-called compiler-compiler. This means that we want to implement a new compiler with its help. Anglr allows us to define syntactic and lexical rules for the grammar of a new compiler. In this case, we will define a grammar for arithmetic expressions that allows addition, subtraction, multiplication, and division of integers. The language defined by this grammar represents the set of all possible aforementioned arithmetic expressions. Anywhere in these expressions, comments may also appear, but they are not part of the language and must be removed by the compiler.
+
+In this example we will show you how to define grammar for arithmetic expressions that allows addition, subtraction, multiplication, and division of integers.
+The workflow is as follows:
+- First, we define the things that make up arithmetic expressions: operators, integers, and parentheses. We call these things terminal symbols. These are the symbols that actually appear in the source text.
+- then we define regular expressions that represent the content of terminal symbols
+- Next, we define scanners. These are objects that know how to extract terminal symbols from source text. There can be multiple scanners, but in our case we will define only one.
+- Then we need to define the lexical analyzer. We define it by specifying which scanners make it up. In our case, there is only one.
+- Finally, we define the grammar (syntax rules) for our set of arithmetic expressions.
+### Definition of Terminal Symbols and associated Regular Expressions
+
+### Definition of Scanner
+
+### Definition of Lexer
+
+### Definition of Parser
+
 ## Building the Project
 ## Troubleshooting Setup

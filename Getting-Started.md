@@ -98,9 +98,90 @@ The mentioned workflow is essentially a rough outline of the contents of the .an
 
 Now it is time to start with the actual work.
 
-First, let's define the declarative part.
+First, let's define the declaration part.
 
-In the original text, there are: strings, curly braces, and commas. These are our terminal symbols. The rest are separators. Terminal symbols have their own names. It is best for these names to reflect the actual situation. If a terminal symbol represents the character {, let's call it left-bracket, not, for example, character-nr-1 or something similar. The problem arises with strings. Their internal structure is the same. They are all composed of a sequence of characters between double quotes, and they are used to input the content of a first name, last name, and address. Therefore, a terminal symbol that represents a string can be called text-info.
+##### Declaration Part
+
+In the original text, there are: strings, curly braces, and commas. These are our terminal symbols. The rest are separators. Terminal symbols have their own names. It is best for these names to reflect the actual situation. If a terminal symbol represents the character {, let's call it left-bracket, not, for example, character-nr-1 or something similar. The problem arises with strings. Their internal structure is the same. They are all composed of a sequence of characters between double quotes, and they are used to input the content of a first name, last name, and address. Therefore, a terminal symbol that represents a string can be called text-info or simply string since string is not reserved word in Anglr.
+
+Similarly, but not necessarily, we also define regular expressions, which we use to extract terminal symbols from the source text. Regular expressions are defined with named values. We define them by first stating their name and then their value. The value must represent a valid regular expression, otherwise the Anglr compiler will report an error.
+
+Now we know the declaration part well enough to be able to assemble its content:
+```
+%declarations PeopleDcl
+%{
+    %terminal
+    {
+        left-brace
+        right-brace
+        comma
+        text-info
+    }
+    %regex
+    {
+        left-brace-RE    \{
+        right-brace-RE   \}
+        comma-RE         \,
+        text-info-RE     \"([^"]|\"\")*\"
+    }
+%}
+
+```
+Upon viewing at the code above, we notice the following:
+- declaration part is composed of reserved word %declarations, followed by its name (PeopleDcl in this case), followed by opening %{ and closing %}
+- In between are definitions of terminal symbols and regular expressions.
+- terminal symbols are defined between reserved word %terminal, opening { and closing }
+- similarly are regular expressions defined between reserved word %regex, opening { and closing }
+
+##### Scanner Part
+This is the part of the .anglr file where we define the scanner. We define it simply by listing, one after another, all the regular expressions that it will use to extract terminal symbols from the source text. However, this is not enough. Behind every regular expression that is used, there must be an action (their explanation follows) that tells the scanner what to do with the piece of source text it has identified using the given regular expression. The scanner for our case looks like this:
+```
+%scanner PeopleScan
+%{
+{left-brace-RE}
+    terminal left-brace
+{right-brace-RE}
+    terminal right-brace
+{comma-RE}
+    terminal comma
+{text-info-RE}
+    terminal text-info
+.
+    skip
+%}
+```
+Looking at the code above, we notice the following:
+- The outer frame of the scanner definition is similar to the frame of the declaration part. It is composed of reserved word %scanner, followed by scanner name (PeopleScan in this case), followed by opening %{ and closed by %}. The definition of a scanner is basically a switch statement. We read it like this:
+- if the extracted piece of text **matches** the regular expression **left-brace-RE**, **return** the terminal symbol **left-brace**.
+- if the extracted piece of text **matches** the regular expression **right-brace-RE**, **return** the terminal symbol **right-brace**.
+- if the extracted piece of text **matches** the regular expression **comma-RE**, **return** the terminal symbol **comma**.
+- if the extracted piece of text **matches** the regular expression **text-info-RE**, **return** the terminal symbol **text-info**.
+- otherwise **reject** a piece of text (in our case a single character) and **repeat** the search.
+
+In this case, we used two most common scanner actions: terminal and skip. There are also other scanner actions, let's look at them all one by one:
+- **terminal** ends the search and returns to the lexical analyzer the information about the terminal symbol that has just been read from the source text.  This information contains the terminal symbol code (some integer), the content of the piece of text read, the number of the source line, and the column in which the read piece of text is located. All possible actions that follow the terminal action are quietly ignored.
+- **skip** discards the read piece of text and repeats the search. All possible actions that follow the terminal action are quietly ignored.
+- **push** activates a new scanner. The name of the scanner we want to activate is located directly after the reserved word push. Its name must represent one of the defined scanners in the given .anglr file. Scanners are loaded onto a stack. The one that is on top of this stack is always executed by the lexical analyzer. This action should be followed by other scanner actions.
+- **pop** removes the currently active scanner from the scanner stack. This activates the one that has been uncovered by this action. This action should be followed by other scanner actions.
+- **event** this action should be used in those cases when the regular expression cannot be handled with the aforementioned actions. The reserved word event must be followed by the name of the event. In this case, the Anglr compiler will generate an event which will be performed by the scanner and is equipped with enough information so that the regular expression and the piece of text read by the scanner can be handled as needed. If the generated event is not implemented, the piece of text read by the scanner will be silently ignored and scanner will repeat the search. It is the programmer's duty to implement the event appropriately. All possible actions that follow the terminal action are quietly ignored.
+
+##### Lexer Part
+So far, we have not said anything about attributes. At this point, it is necessary to be aware that some things in .anglr files are defined using attributes. The lexical analyzer is completely defined with the help of attributes, in our case:
+```
+[ UseScanner ScannerId='PeopleScan']
+%lexer PeopleLexer
+%{
+%}
+```
+The following applies to the mentioned attribute:
+- With the UseScanner attribute, we list all the scanners that the lexical analyzer will use.
+- We list them by providing a named value list with names equal to UseScanner, whose values are the names of scanners.
+- If the lexical analyzer is composed of multiple scanners, the list should contain a named value InitialScanner. Its value is the name of the scanner that the lexical analyzer will activate at the beginning of its execution.
+- If the initial scanner is not listed in the list, the lexical analyzer will activate the first one in the list at the beginning of execution.
+
+The definition of a lexical analyzer is composed in the usual way: to reserved word %lexer followed by lexer name (PeoppleLexer in this case), followed by opening %{ and closing %}. In between is no regular content.
+
+##### Parser Part
 
 ### Definition of Terminal Symbols and associated Regular Expressions
 

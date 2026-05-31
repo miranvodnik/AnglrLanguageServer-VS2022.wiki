@@ -77,7 +77,7 @@ Typical workflow to achieve this task is:
 - add semantic methods (events invoked when semantic triggers are fired) for data conversion in your program.
 - Using a syntax-tree visitor, convert the data into a new form. This method recursively visits every node in the tree. At each node, semantic triggers are activated, which execute predefined events.
 
-#### Define Grammar
+#### Defining Grammar
 Typical workflow to define any grammar for use with Anglr compiler is:
 - Define the basic building blocks of text. These are parts of the text that are indivisible, atomic. We call them terminal symbols.
 - define the internal structure of terminal symbols. The internal structure is defined with the help of regular expressions
@@ -102,7 +102,9 @@ First, let's define the declaration part.
 
 ##### Declaration Part
 
-In the original text, there are: strings, curly braces, and commas. These are our terminal symbols. The rest are separators. Terminal symbols have their own names. It is best for these names to reflect the actual situation. If a terminal symbol represents the character {, let's call it left-bracket, not, for example, character-nr-1 or something similar. The problem arises with strings. Their internal structure is the same. They are all composed of a sequence of characters between double quotes, and they are used to input the content of a first name, last name, and address. Therefore, a terminal symbol that represents a string can be called text-info or simply string since string is not reserved word in Anglr.
+In the original text, there are: strings, curly braces, and commas. These are our terminal symbols. There must be no other symbols in the text except white space and new line characters.
+
+Terminal symbols have their own names. It is best for these names to reflect the actual situation. If a terminal symbol represents the character '{', let's call it left-bracket, not, for example, character-nr-1 or something even more bizarre. The problem arises with strings. Their internal structure is the same, it doesn't matter what they represent. They are all composed of a sequence of characters between double quotes, and they are used to input the content of a first name, last name, and address. Therefore, a terminal symbol that represents a string can be called text-info or simply string since string is not reserved word in Anglr.
 
 Similarly, but not necessarily, we also define regular expressions, which we use to extract terminal symbols from the source text. Regular expressions are defined with named values. We define them by first stating their name and then their value. The value must represent a valid regular expression, otherwise the Anglr compiler will report an error.
 
@@ -112,9 +114,9 @@ Now we know the declaration part well enough to be able to assemble its content:
 %{
     %terminal
     {
-        left-brace
-        right-brace
-        comma
+        left-brace    '{'
+        right-brace   '}'
+        comma         ','
         text-info
     }
     %regex
@@ -157,6 +159,24 @@ Looking at the code above, we notice the following:
 - if the extracted piece of text **matches** the regular expression **comma-RE**, **return** the terminal symbol **comma**.
 - if the extracted piece of text **matches** the regular expression **text-info-RE**, **return** the terminal symbol **text-info**.
 - otherwise **reject** a piece of text (in our case a single character) and **repeat** the search.
+
+Pay attention to the notation of regular expressions. They are entered in this form: {regular-expression-name}. however, it would still be okay if you entered them by virtue of their values, e.g:
+```
+%scanner PeopleScan
+%{
+\{
+    terminal left-brace
+\}
+    terminal right-brace
+\,
+    terminal comma
+\"([^"]|\"\")*\"
+    terminal text-info
+.
+    skip
+%}
+```
+In a case like this, it really doesn't matter. In more complex cases, where more complex regular expressions are composed of simpler ones, it is better to use the first form, otherwise the expressions become stretched out and incomprehensible.```
 
 In this case, we used two most common scanner actions: terminal and skip. There are also other scanner actions, let's look at them all one by one:
 - **terminal** ends the search and returns to the lexical analyzer the information about the terminal symbol that has just been read from the source text.  This information contains the terminal symbol code (some integer), the content of the piece of text read, the number of the source line, and the column in which the read piece of text is located. All possible actions that follow the terminal action are quietly ignored.
@@ -228,9 +248,9 @@ If we assemble all these parts, we get the contents of the .anglr file:
 %{
     %terminal
     {
-        left-brace
-        right-brace
-        comma
+        left-brace    '{'
+        right-brace   '}'
+        comma         ','
         text-info
     }
     %regex
@@ -261,6 +281,82 @@ If we assemble all these parts, we get the contents of the .anglr file:
 %{
 %}
 
+%parser PeopleParser
+%{
+
+list-of-personal-data
+    :    personal-data
+    |    list-of-personal-data personal-data
+    ;
+
+personal-data
+    :    '{' first-name ',' second-name ',' address '}'
+    ;
+
+first-name
+    :    text-info
+    ;
+
+last-name
+    :    text-info
+    ;
+
+address
+    :    text-info
+    ;
+
+%}
+
+```
+However, that is not all yet. It is necessary to arrange the things that are related to the generated source code:
+- Each part of the .anglr file needs to be assigned a name of the C# class in which that part will be implemented.
+- The individual parts must be interconnected so that they can exchange information with each other.
+
+We do this with the help of attributes, similar to the C# language. This way we get the following .anglr file:
+```
+[ CompilationInfo ClassName='PeopleDeclarations' NameSpace='PeopleData' Access='public' TokenPrefix='token_' ]
+%declarations PeopleDcl
+%{
+    %terminal
+    {
+        left-brace    '{'
+        right-brace   '}'
+        comma         ','
+        text-info
+    }
+    %regex
+    {
+        left-brace-RE    \{
+        right-brace-RE   \}
+        comma-RE         \,
+        text-info-RE     \"([^"]|\"\")*\"
+    }
+%}
+
+[ Declarations Id='PeopleDcl' ]
+[ CompilationInfo ClassName='PeopleScanner' NameSpace='PeopleData' Access='public' ]
+%scanner PeopleScan
+%{
+{left-brace-RE}
+    terminal left-brace
+{right-brace-RE}
+    terminal right-brace
+{comma-RE}
+    terminal comma
+{text-info-RE}
+    terminal text-info
+.
+    skip
+%}
+
+[ UseScanner ScannerId='PeopleScan']
+%lexer PeopleLexer
+%{
+%}
+
+[ Declarations Id='PeopleDcl' ]
+[ Lexer Id='PeopleLexer' ]
+[ CompilationInfo ClassName='PeopleParser' NameSpace='PeopleData' Access='public' ]
 %parser PeopleParser
 %{
 

@@ -1,5 +1,7 @@
 Welcome to the AnglrLanguageServer-VS2022 wiki!
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/miranvodnik/AnglrLanguageServer-VS2022)
+
 # Overview
 ## What Is Anglr
 Anglr is a language‑processing and code‑generation toolchain designed for developers who want to build parsers, semantic models, and code generators in .NET environment. It combines a powerful grammar language with a robust MSBuild integration, enabling seamless parsing and code generation during the build process.
